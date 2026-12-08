@@ -55,18 +55,16 @@ const CATEGORY_SIZES: Record<string, [string, number, number, number, number][]>
   Bench: [["140 cm", 140, 45, 45, 1], ["160 cm", 160, 45, 45, 1.12], ["180 cm", 180, 50, 45, 1.25]],
   Bedroom: [["Queen 160 x 200", 160, 200, 120, 1], ["King 180 x 200", 180, 200, 120, 1.12], ["Super king 200 x 200", 200, 200, 120, 1.25]],
   "Coffee Table": [["Standard", 100, 60, 40, 1], ["Large", 120, 70, 40, 1.15], ["Extra large", 140, 80, 40, 1.3]],
-  // 2.4 m, then 3-6 m each in 120 cm (standard), 140 cm (+10%) and 160 cm XXL (+20%) widths.
+  // 2.4 m, then 3-6 m each in 120 cm (standard), 140 cm (+10%) and 160 cm XXL (+20%) widths,
+  // labelled with the seats they take (like the sofa seaters).
   "Dining Table": [
-    ["2.4 m x 120 cm", 240, 120, 75, 1],
-    ...[300, 400, 500, 600].flatMap((len): [string, number, number, number, number][] => [
-      [`${len / 100} m x 120 cm (standard)`, len, 120, 75, len / 240],
-      [`${len / 100} m x 140 cm (wide)`, len, 140, 75, (len / 240) * 1.1],
-      [`${len / 100} m x 160 cm (XXL)`, len, 160, 75, (len / 240) * 1.2],
+    ["2.4 m · 8 seats · 120 cm", 240, 120, 75, 1],
+    ...([[300, 10], [400, 14], [500, 16], [600, 20]] as const).flatMap(([len, seats]): [string, number, number, number, number][] => [
+      [`${len / 100} m · ${seats} seats · 120 cm (standard)`, len, 120, 75, len / 240],
+      [`${len / 100} m · ${seats} seats · 140 cm (wide)`, len, 140, 75, (len / 240) * 1.1],
+      [`${len / 100} m · ${seats} seats · 160 cm (XXL)`, len, 160, 75, (len / 240) * 1.2],
     ]),
   ],
-  "Side Table": [["Standard", 50, 50, 55, 1], ["Large", 60, 60, 55, 1.12], ["Extra large", 70, 70, 55, 1.25]],
-  Nightstand: [["Standard", 50, 40, 55, 1], ["Large", 60, 45, 55, 1.12], ["Extra large", 70, 45, 60, 1.25]],
-  "Console Table": [["120 cm", 120, 40, 80, 1], ["140 cm", 140, 40, 80, 1.12], ["160 cm", 160, 45, 85, 1.25]],
   Buffet: [["240 cm", 240, 50, 80, 1], ["3 m", 300, 50, 80, 1.25], ["4 m", 400, 50, 80, 1.667], ["5 m", 500, 50, 80, 2.083]],
 }
 const LENGTH_STEPS = new Set(["Sofa", "Dining Table", "Buffet"])
