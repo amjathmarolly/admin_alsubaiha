@@ -47,19 +47,29 @@ const TABLES = ["Coffee Table", "Dining Table", "Side Table", "Console Table", "
 
 /** Standard steps per category: [label, W, D, H, price factor]. Sizes in cm. */
 const CATEGORY_SIZES: Record<string, [string, number, number, number, number][]> = {
-  Sofa: [["3-seater", 220, 95, 80, 1], ["4-seater", 260, 100, 80, 1.15], ["5-seater", 300, 105, 80, 1.3]],
+  // Owner's size steps (Dec 2026): 3-seater 240 and 320 cm, 4-seater 400 cm, 5-seater 500 cm.
+  Sofa: [["3-seater 240 cm", 240, 95, 80, 1], ["3-seater 320 cm", 320, 95, 80, 1.333], ["4-seater 400 cm", 400, 95, 80, 1.655], ["5-seater 500 cm", 500, 95, 80, 2.069]],
   Armchair: [["Standard", 80, 85, 80, 1], ["Large", 90, 90, 85, 1.15], ["Extra large", 100, 95, 90, 1.3]],
   "Dining Chair": [["Standard", 50, 55, 85, 1], ["Large", 55, 60, 90, 1.1], ["Extra large", 60, 62, 95, 1.2]],
   "Bar Stool": [["Counter height", 45, 45, 95, 1], ["Bar height", 45, 45, 105, 1.05], ["Large bar height", 50, 50, 110, 1.15]],
   Bench: [["140 cm", 140, 45, 45, 1], ["160 cm", 160, 45, 45, 1.12], ["180 cm", 180, 50, 45, 1.25]],
   Bedroom: [["Queen 160 x 200", 160, 200, 120, 1], ["King 180 x 200", 180, 200, 120, 1.12], ["Super king 200 x 200", 200, 200, 120, 1.25]],
   "Coffee Table": [["Standard", 100, 60, 40, 1], ["Large", 120, 70, 40, 1.15], ["Extra large", 140, 80, 40, 1.3]],
-  "Dining Table": [["6 seats", 180, 90, 75, 1], ["8 seats", 220, 100, 75, 1.25], ["10 seats", 260, 110, 75, 1.5]],
+  // 2.4 m, then 3-6 m each in 120 cm (standard), 140 cm (+10%) and 160 cm XXL (+20%) widths.
+  "Dining Table": [
+    ["2.4 m x 120 cm", 240, 120, 75, 1],
+    ...[300, 400, 500, 600].flatMap((len): [string, number, number, number, number][] => [
+      [`${len / 100} m x 120 cm (standard)`, len, 120, 75, len / 240],
+      [`${len / 100} m x 140 cm (wide)`, len, 140, 75, (len / 240) * 1.1],
+      [`${len / 100} m x 160 cm (XXL)`, len, 160, 75, (len / 240) * 1.2],
+    ]),
+  ],
   "Side Table": [["Standard", 50, 50, 55, 1], ["Large", 60, 60, 55, 1.12], ["Extra large", 70, 70, 55, 1.25]],
   Nightstand: [["Standard", 50, 40, 55, 1], ["Large", 60, 45, 55, 1.12], ["Extra large", 70, 45, 60, 1.25]],
   "Console Table": [["120 cm", 120, 40, 80, 1], ["140 cm", 140, 40, 80, 1.12], ["160 cm", 160, 45, 85, 1.25]],
-  Buffet: [["180 cm", 180, 45, 80, 1], ["200 cm", 200, 50, 80, 1.12], ["240 cm", 240, 50, 85, 1.3]],
+  Buffet: [["240 cm", 240, 50, 80, 1], ["3 m", 300, 50, 80, 1.25], ["4 m", 400, 50, 80, 1.667], ["5 m", 500, 50, 80, 2.083]],
 }
+const LENGTH_STEPS = new Set(["Sofa", "Dining Table", "Buffet"])
 const FALLBACK_SIZES: [string, number, number, number, number][] = [
   ["Standard", 0, 0, 0, 1],
   ["Large", 0, 0, 0, 1.15],
@@ -193,7 +203,7 @@ export function cleanSizes(input: unknown): SizeOption[] | null | { error: strin
   if (input === null) return null
   if (!Array.isArray(input)) return { error: "Sizes must be a list" }
   const out: SizeOption[] = []
-  for (const s of input.slice(0, 6)) {
+  for (const s of input.slice(0, 16)) {
     const label = typeof s?.label === "string" ? s.label.trim().slice(0, 60) : ""
     const num = (v: unknown) => Math.max(0, Math.round(Number(v) || 0))
     const price = Number(s?.price)
@@ -248,7 +258,9 @@ export function buildOptions(
     sizes[0].price = base // the listed price stays exact
     // A product with its own stored measurements: the first step uses them, and the
     // larger steps grow its width in the same proportion as the category steps.
-    const d = storedDimensions(product.dimensions)
+    // Sofas, dining tables and buffets are offered by length, so their steps keep
+    // the standard lengths; other products use their own stored measurements.
+    const d = LENGTH_STEPS.has(category) ? null : storedDimensions(product.dimensions)
     if (d) {
       const t = sizes.map((x) => x.width)
       sizes.forEach((x, i) => {
