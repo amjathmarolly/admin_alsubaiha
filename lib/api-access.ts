@@ -42,6 +42,9 @@ const KEYED = [
   { method: "POST", path: /^\/api\/client-logins\/sync$/ }, // CLIENT_SYNC_KEY, or an owner's session
 ]
 
+/** Sent by the website's visitors without sign-in; the route checks the origin, skips bots and rate-limits. */
+const PUBLIC_WRITE = [{ method: "POST", path: /^\/api\/site-events$/ }] // Admin -> Analytics counter
+
 /** One-off database setup routes. Some of them drop tables. */
 const DISABLED = [/^\/api\/setup(\/.*)?$/, /^\/api\/setup-db(\/.*)?$/, /^\/api\/designers\/setup$/]
 
@@ -55,6 +58,7 @@ export function accessFor(method: string, rawPath: string): Access {
   if (DISABLED.some((r) => r.test(path))) return "disabled"
   if (AUTH_OPEN.test(path)) return "public"
   if (KEYED.some((k) => k.method === m && k.path.test(path))) return "public"
+  if (PUBLIC_WRITE.some((k) => k.method === m && k.path.test(path))) return "public"
   if ((m === "GET" || m === "HEAD") && PUBLIC_READ.some((r) => r.test(path))) return "public"
   if (m === "GET" && path === "/api/orders") return "customer"
   return "staff"

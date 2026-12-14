@@ -1,0 +1,18 @@
+// One visit's steps for Admin -> Analytics -> Visitor activity. Staff only.
+import { NextRequest, NextResponse } from "next/server"
+import { hasStaffSession } from "@/lib/integration-token"
+import { visitTimeline } from "@/lib/site-analytics"
+
+export const dynamic = "force-dynamic"
+
+export async function GET(request: NextRequest) {
+  if (!(await hasStaffSession())) return NextResponse.json({ error: "Please sign in again" }, { status: 401 })
+  const session = request.nextUrl.searchParams.get("session") || ""
+  if (!/^[a-z0-9]{8,16}$/i.test(session)) return NextResponse.json({ error: "Invalid visit" }, { status: 400 })
+  try {
+    return NextResponse.json({ steps: await visitTimeline(session) }, { headers: { "Cache-Control": "no-store" } })
+  } catch (error) {
+    console.error("GET /api/site-events/visit error:", (error as Error).message)
+    return NextResponse.json({ error: "Failed to load" }, { status: 500 })
+  }
+}
