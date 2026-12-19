@@ -205,7 +205,7 @@ export function ListEditor({ endpoint, listKey, noun, fields, blank, toForm, toB
 }
 
 /** Image picker: upload a file (saved by /api/upload, kept across deploys) or paste a link. */
-function ImageField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+export function ImageField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   const { toast } = useToast()
   const [uploading, setUploading] = useState(false)
 
