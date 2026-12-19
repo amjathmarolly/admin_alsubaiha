@@ -29,6 +29,7 @@ const PUBLIC_READ = [
   /^\/api\/materials$/,
   /^\/api\/seo$/,
   /^\/api\/seo\/(site|structured-data|sitemap|settings)$/,
+  /^\/api\/jobs(\/[^/]+)?$/, // open jobs for /careers; applications are NOT under this path
   /^\/api\/health$/,
 ]
 
@@ -43,7 +44,10 @@ const KEYED = [
 ]
 
 /** Sent by the website's visitors without sign-in; the route checks the origin, skips bots and rate-limits. */
-const PUBLIC_WRITE = [{ method: "POST", path: /^\/api\/site-events$/ }] // Admin -> Analytics counter
+const PUBLIC_WRITE = [
+  { method: "POST", path: /^\/api\/site-events$/ }, // Admin -> Analytics counter
+  { method: "POST", path: /^\/api\/job-applications$/ }, // apply form on /careers (sending only; reading needs manage_team)
+]
 
 /** One-off database setup routes. Some of them drop tables. */
 const DISABLED = [/^\/api\/setup(\/.*)?$/, /^\/api\/setup-db(\/.*)?$/, /^\/api\/designers\/setup$/]
