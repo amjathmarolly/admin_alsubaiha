@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { query } from "@/lib/db/config"
+import { requirePermission } from "@/lib/staff-permission"
 import type { RowDataPacket, ResultSetHeader } from "mysql2"
 
 interface RoleRow extends RowDataPacket {
@@ -42,6 +43,8 @@ export async function GET() {
 
 // POST /api/roles - Create a new role
 export async function POST(request: NextRequest) {
+  const denied = await requirePermission("manage_roles")
+  if (denied) return denied
   try {
     const body = await request.json()
     const { name, description, color, permissions } = body
