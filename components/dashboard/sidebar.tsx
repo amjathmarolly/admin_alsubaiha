@@ -28,6 +28,7 @@ import {
   HelpCircle,
   KeyRound,
   Layers,
+  UserPlus,
 } from "lucide-react"
 import {
   AlertDialog,
@@ -63,6 +64,7 @@ const mainNavItems: NavItem[] = [
   { name: "Analytics", href: "/analytics", icon: BarChart3, permission: "view_analytics" },
   { name: "SEO", href: "/seo", icon: Search, permission: "view_products" },
   { name: "FAQ", href: "/faqs", icon: HelpCircle, permission: "view_products" },
+  { name: "Jobs", href: "/jobs", icon: UserPlus, permission: "manage_team" },
 ]
 
 const inventoryItems: NavItem[] = [

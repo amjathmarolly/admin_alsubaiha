@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { query, transaction } from "@/lib/db/config"
+import { requirePermission } from "@/lib/staff-permission"
 import type { RowDataPacket, ResultSetHeader, PoolConnection } from "mysql2/promise"
 
 interface RoleRow extends RowDataPacket {
@@ -54,6 +55,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requirePermission("manage_roles")
+  if (denied) return denied
   try {
     const { id } = await params
     const body = await request.json()
@@ -136,6 +139,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requirePermission("manage_roles")
+  if (denied) return denied
   try {
     const { id } = await params
     

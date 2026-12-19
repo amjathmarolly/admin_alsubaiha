@@ -4,12 +4,18 @@ let transporter: nodemailer.Transporter | null = null;
 
 function getTransporter() {
   if (!transporter) {
+    // Gmail unless EMAIL_HOST names another mail server (e.g. smtp.hostinger.com, port 465).
+    const host = process.env.EMAIL_HOST;
+    const port = Number(process.env.EMAIL_PORT) || 465;
     transporter = nodemailer.createTransport({
-      service: "gmail",
+      ...(host ? { host, port, secure: port === 465 } : { service: "gmail" }),
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASSWORD,
       },
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 45_000,
     });
   }
   return transporter;
@@ -20,7 +26,12 @@ export interface SendEmailOptions {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
+  attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }
+
+/** True when the mailbox the admin sends from is set on the server. */
+export const emailConfigured = () => Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASSWORD);
 
 export async function sendEmail(options: SendEmailOptions) {
   try {
@@ -37,6 +48,8 @@ export async function sendEmail(options: SendEmailOptions) {
       subject: options.subject,
       html: options.html,
       text: options.text,
+      ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+      ...(options.attachments ? { attachments: options.attachments } : {}),
     };
 
     const info = await transporter.sendMail(mailOptions);

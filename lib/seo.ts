@@ -49,6 +49,7 @@ export const STATIC_PAGES: { key: string; label: string }[] = [
   { key: "/projects", label: "Projects" },
   { key: "/blogs", label: "Blogs" },
   { key: "/atelier-live", label: "Atelier Live" },
+  { key: "/careers", label: "Careers" },
 ]
 
 /** Blog posts are SEO "page" entries keyed by their website path, e.g. /blogs/my-post. */
