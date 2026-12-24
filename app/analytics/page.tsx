@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { AnalyticsAccessCard } from "@/components/dashboard/analytics-access-card"
 import { ExportDialog } from "@/components/dashboard/export-dialog"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts"
 import { Users, Eye, MessageCircle, Phone, Mail, Percent, RefreshCw, ChevronDown, ChevronRight, Smartphone, Monitor, Tablet } from "lucide-react"
@@ -603,6 +604,8 @@ export default function AnalyticsPage() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {hasPermission("manage_team") && <AnalyticsAccessCard />}
       </div>
     </DashboardLayout>
   )

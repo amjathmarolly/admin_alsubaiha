@@ -8,6 +8,7 @@ import type { RowDataPacket } from "mysql2"
 import { query } from "@/lib/db/config"
 import { staffUserId } from "@/lib/integration-token"
 import { startSession } from "@/lib/session"
+import { viewerForGoogle, viewerProfile, viewerUserId } from "@/lib/analytics-viewers"
 import { googleClientId, linkGoogle, linkedGoogleEmail, staffForGoogle, unlinkGoogle, verifyGoogleIdToken } from "@/lib/google-signin"
 
 export const dynamic = "force-dynamic"
@@ -56,6 +57,11 @@ export async function POST(request: NextRequest) {
 
     const userId = await staffForGoogle(g.sub)
     if (!userId) {
+      const viewer = await viewerForGoogle(g)
+      if (viewer) {
+        await startSession({ userId: viewerUserId(viewer.id), email: viewer.email, scope: "analytics" })
+        return NextResponse.json(viewerProfile(viewer))
+      }
       return bad(
         "This Google account isn't connected to the admin. Sign in with your email and password once, then connect Google in Settings → Security.",
         403

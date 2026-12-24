@@ -27,6 +27,8 @@ export interface Session {
   isCustomer?: boolean
   /** Signed in with a temporary or starter password: only the password change is allowed. */
   mustChange?: boolean
+  /** Someone who may see Analytics only (lib/analytics-viewers.ts): not staff, and proxy.ts refuses everything else. */
+  scope?: "analytics"
   /** Expiry, ms since epoch. */
   exp: number
 }

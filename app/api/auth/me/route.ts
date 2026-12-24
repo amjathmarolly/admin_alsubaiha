@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { query } from "@/lib/db/config"
 import { endSession, readSession } from "@/lib/session"
 import { ensureCustomerColumns } from "@/lib/customer-accounts"
+import { currentViewer, viewerProfile } from "@/lib/analytics-viewers"
 import { projectsFor } from "@/lib/client-projects"
 import type { RowDataPacket } from "mysql2"
 import { withCors } from "@/lib/cors"
@@ -73,6 +74,13 @@ const meHandler = async () => {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
     }
     const mustChangePassword = Boolean(session.mustChange)
+
+    if (session.scope) {
+      const viewer = await currentViewer()
+      if (viewer) return NextResponse.json(viewerProfile(viewer))
+      await endSession()
+      return NextResponse.json({ error: "Your access was removed" }, { status: 401 })
+    }
 
     // Handle Customer Session
     if (session.isCustomer) {

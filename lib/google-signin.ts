@@ -32,6 +32,8 @@ export interface GoogleIdentity {
   sub: string
   email: string
   name: string | null
+  /** Google runs this address itself (Gmail or Google Workspace), so the address proves who it is. */
+  googleRunsEmail: boolean
 }
 
 const b64json = (s: string) => JSON.parse(Buffer.from(s, "base64url").toString("utf8"))
@@ -63,7 +65,13 @@ export async function verifyGoogleIdToken(token: unknown): Promise<GoogleIdentit
     if (typeof payload.exp !== "number" || payload.exp < now - 60) return { error: "Google sign-in expired, please try again" }
     if (typeof payload.sub !== "string" || !payload.sub) return { error: "Invalid Google sign-in" }
     if (payload.email_verified !== true || typeof payload.email !== "string") return { error: "This Google account's email is not verified" }
-    return { sub: payload.sub, email: payload.email.toLowerCase(), name: typeof payload.name === "string" ? payload.name : null }
+    const email = payload.email.toLowerCase()
+    return {
+      sub: payload.sub,
+      email,
+      name: typeof payload.name === "string" ? payload.name : null,
+      googleRunsEmail: email.endsWith("@gmail.com") || (typeof payload.hd === "string" && payload.hd !== ""),
+    }
   } catch (e) {
     console.error("[google-signin] check failed:", (e as Error).message)
     return { error: "Could not check the Google sign-in, please try again" }

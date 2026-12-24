@@ -257,6 +257,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, isLoading, pathname, router])
 
+  // Someone with Analytics only has no Overview: open Analytics instead.
+  React.useEffect(() => {
+    if (user && pathname === "/" && permissions.includes("view_analytics") && !permissions.includes("view_dashboard")) {
+      router.replace("/analytics")
+    }
+  }, [user, permissions, pathname, router])
+
   const login = async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
     try {
       const response = await fetch("/api/auth/login", {
