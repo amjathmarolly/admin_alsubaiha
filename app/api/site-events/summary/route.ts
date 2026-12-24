@@ -1,6 +1,6 @@
-// Admin -> Analytics report. Staff only.
+// Admin -> Analytics report. Staff, or someone on the Analytics list.
 import { NextRequest, NextResponse } from "next/server"
-import { hasStaffSession } from "@/lib/integration-token"
+import { maySeeAnalytics } from "@/lib/analytics-viewers"
 import { report } from "@/lib/site-analytics"
 
 export const dynamic = "force-dynamic"
@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 const uaeDay = (offsetDays = 0) => new Date(Date.now() + 4 * 3600_000 - offsetDays * 86400_000).toISOString().slice(0, 10)
 
 export async function GET(request: NextRequest) {
-  if (!(await hasStaffSession())) return NextResponse.json({ error: "Please sign in again" }, { status: 401 })
+  if (!(await maySeeAnalytics())) return NextResponse.json({ error: "Please sign in again" }, { status: 401 })
   const sp = request.nextUrl.searchParams
   const days = Math.min(400, Math.max(1, Number(sp.get("days")) || 30))
   let from = sp.get("from") || ""

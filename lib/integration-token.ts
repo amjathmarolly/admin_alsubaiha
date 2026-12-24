@@ -37,7 +37,7 @@ export function maskToken(token: string): string {
 /** The userId of a valid staff (non-customer) session that may use the admin, or null. */
 export async function staffUserId(): Promise<string | null> {
   const session = await readSession()
-  return session && !session.isCustomer && !session.mustChange ? session.userId : null
+  return session && !session.isCustomer && !session.mustChange && !session.scope ? session.userId : null
 }
 
 /** True when the request carries a valid staff (non-customer) session. */

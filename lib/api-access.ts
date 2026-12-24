@@ -55,6 +55,10 @@ const DISABLED = [/^\/api\/setup(\/.*)?$/, /^\/api\/setup-db(\/.*)?$/, /^\/api\/
 /** Routes a session that must change its password can still use. */
 export const PASSWORD_CHANGE_ALLOWED = /^\/api\/auth\/(me|logout|change-password)$/
 
+/** The only routes an "Analytics only" session can use, besides the public ones above. */
+export const analyticsScopeAllows = (method: string, path: string): boolean =>
+  method.toUpperCase() === "GET" && /^\/api\/site-events\/(summary|visit)\/?$/.test(path)
+
 export function accessFor(method: string, rawPath: string): Access {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath
   const m = method.toUpperCase()

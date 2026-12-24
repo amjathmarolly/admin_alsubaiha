@@ -24,7 +24,7 @@ interface StaffRoleRow extends RowDataPacket {
 /** Only administrators and managers may create client logins. Returns an error message or null. */
 export async function ownerOnly(): Promise<string | null> {
   const s = await readSession()
-  if (!s || s.isCustomer || s.mustChange) return "Please sign in"
+  if (!s || s.isCustomer || s.mustChange || s.scope) return "Please sign in"
   const [u] = await query<StaffRoleRow[]>(
     "SELECT u.role_id, r.name AS role_name, u.status FROM users u LEFT JOIN roles r ON r.id = u.role_id WHERE u.id = ?",
     [s.userId]

@@ -36,6 +36,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const handler = async (request: NextRequest) => {
   const session = await readSession()
   if (!session) return bad("Please sign in again", 401)
+  if (session.scope) return bad("You sign in with Google, so there is no password to change", 403)
 
   const body = await request.json().catch(() => null)
   const currentPassword = typeof body?.currentPassword === "string" ? body.currentPassword : ""

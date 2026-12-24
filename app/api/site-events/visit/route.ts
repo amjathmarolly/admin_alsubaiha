@@ -1,12 +1,12 @@
-// One visit's steps for Admin -> Analytics -> Visitor activity. Staff only.
+// One visit's steps for Admin -> Analytics -> Visitor activity. Staff, or someone on the Analytics list.
 import { NextRequest, NextResponse } from "next/server"
-import { hasStaffSession } from "@/lib/integration-token"
+import { maySeeAnalytics } from "@/lib/analytics-viewers"
 import { visitTimeline } from "@/lib/site-analytics"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
-  if (!(await hasStaffSession())) return NextResponse.json({ error: "Please sign in again" }, { status: 401 })
+  if (!(await maySeeAnalytics())) return NextResponse.json({ error: "Please sign in again" }, { status: 401 })
   const session = request.nextUrl.searchParams.get("session") || ""
   if (!/^[a-z0-9]{8,16}$/i.test(session)) return NextResponse.json({ error: "Invalid visit" }, { status: 400 })
   try {
